@@ -138,3 +138,23 @@ test('reverse mapping fixtures stay in sync across tables and helpers', () => {
     );
   }
 });
+
+test('built helpers handle literal overlaps, Tamil normalization and TSCII carriers', () => {
+  assert.equal(regExpHelper.AnjalToUnicode('û‘û'), 'க்ஷாக்ஷ');
+  assert.equal(regExpHelper.BaminiToUnicode('nws G+ A+ nts;'), 'றௌ பூ யூ வெள்');
+  assert.equal(regExpHelper.UnicodeToBamini('கௌ e\u0301'), 'nfs e\u0301');
+  assert.equal(regExpHelper.DinakaranToUnicode('n$'), 'ஜே');
+  assert.equal(regExpHelper.UnicodeToTab('ரீ'), 'ó¦');
+  assert.equal(regExpHelper.TabToUnicode('ó¦'), 'ரீ');
+  assert.equal(regExpHelper.TsciiToUnicode('\x86¡ †¡'), 'ஹா ஹா');
+});
+
+test('built applyMapping retains custom replacement behavior', () => {
+  assert.equal(
+    applyMapping('aa aa', [
+      [/(a+)/g, '[$1]'],
+      ['[aa]', 'first'],
+    ]),
+    'first [aa]'
+  );
+});

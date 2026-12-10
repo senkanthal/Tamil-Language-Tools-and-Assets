@@ -142,3 +142,98 @@ test('reverse mapping fixtures stay in sync across tables and helpers', () => {
     );
   }
 });
+
+test('bundled mappings consume the longest input without reprocessing output', () => {
+  expect(regExpHelper.AnjalToUnicode('û‘û')).toBe('க்ஷாக்ஷ');
+  expect(regExpHelper.BaminiToUnicode('nws G+ T+ nts; >')).toBe(
+    'றௌ பூ வூ வெள் ,'
+  );
+  expect(regExpHelper.BaminiToUnicode('nts ntsp')).toBe('வௌ வெளி');
+  expect(regExpHelper.UnicodeToBamini('ஸ்ரீ')).toBe('=');
+  expect(regExpHelper.UnicodeToBamini('ஙு ஙூ ஞு ஞூ')).toBe('q{ q_ Q{ Q_');
+  expect(regExpHelper.BaminiToUnicode('q{ q_ Q{ Q_')).toBe('ஙு ஙூ ஞு ஞூ');
+  expect(regExpHelper.UnicodeToBamini('ஜஹு')).toBe('[\x60{');
+  expect(regExpHelper.BaminiToUnicode('[\x60{')).toBe('ஜஹு');
+});
+
+test('decoders keep glyphs attached when a greedy match leaves an orphan', () => {
+  expect(regExpHelper.BaminiToUnicode('nfs; nts;is nfshp')).toBe(
+    'கெள் வெள்ளை கௌரி'
+  );
+  expect(regExpHelper.TabToUnicode('ªè÷£')).toBe('கெளா');
+  expect(regExpHelper.KeymanToUnicode('ùL[ô')).toBe('கெளா');
+});
+
+test('metacharacters in bundled mappings are literal anywhere in the input', () => {
+  expect(regExpHelper.BaminiToUnicode('AA A+ A')).toBe('யுயு யூ யு');
+  expect(regExpHelper.BoomiToUnicode('d$ d')).toBe('க்ஷூ க்ஷ');
+  expect(regExpHelper.DinakaranToUnicode('😀n$ $^😀')).toBe('😀ஜே ஜூ😀');
+  expect(regExpHelper.KoelnToUnicode('n^a n^au')).toBe('ஞ ஞௌ');
+  expect(regExpHelper.KeymanToUnicode('^ô')).toBe('ஸா');
+});
+
+test('selects one mapping for previously conflicting keys', () => {
+  expect(regExpHelper.MylaiToUnicode('F G')).toBe('டி டீ');
+  expect(regExpHelper.TamToUnicode('ªò£')).toBe('யொ');
+  expect(regExpHelper.OldvikatanToUnicode('\x60V"')).toBe('யொ');
+  expect(regExpHelper.UnicodeToTab('ரீ ஙூ ஹு ஷூ ஸு')).toBe('ó¦ Ä ý§ û¨ ú§');
+  expect(regExpHelper.TabToUnicode('ó¦ Ä ý§ û¨ ú§')).toBe('ரீ ஙூ ஹு ஷூ ஸு');
+});
+
+test('TSCII decodes raw byte carriers and Windows-1252 glyphs', () => {
+  expect(regExpHelper.TsciiToUnicode('\x86¡ †¡ \x99 ™ \x82 ‚')).toBe(
+    'ஹா ஹா ஙு ஙு ஸ்ரீ ஸ்ரீ'
+  );
+  const input = 'ஙு ஙூ ஞூ ஹு ஹூ ஷு ஷூ ஸு ஸூ ஸை ஃ ௭௮௯ ஸ்ரீ';
+  expect(regExpHelper.TsciiToUnicode(regExpHelper.UnicodeToTscii(input))).toBe(
+    input
+  );
+});
+
+test('reverse mappings normalize Tamil text and preserve unrelated input', () => {
+  for (const key of ['UniBamini', 'UniKeyman', 'UniTab', 'UniTscii']) {
+    const composed = 'கொ கோ கௌ ஔ';
+    expect(applyMapping(composed.normalize('NFD'), regExpList[key])).toBe(
+      applyMapping(composed, regExpList[key])
+    );
+    expect(applyMapping('e\u0301 😀\r\n', regExpList[key])).toBe(
+      'e\u0301 😀\r\n'
+    );
+  }
+});
+
+test('custom mappings retain ordered regex and string replacement semantics', () => {
+  expect(
+    applyMapping('aaa aaa', [
+      [/(a+)/g, '[$1]'],
+      ['[aaa]', 'first'],
+      [/first/, 'final'],
+    ])
+  ).toBe('final [aaa]');
+});
+
+test('every bundled pattern matches its declared literal token', () => {
+  for (const [name, mapping] of Object.entries(regExpList)) {
+    const tokens = new Set<string>();
+    for (const [pattern, target] of mapping) {
+      if (!(pattern instanceof RegExp)) {
+        throw new Error(name + ' must expose RegExp patterns');
+      }
+      const token = pattern.source.replace(
+        /\\(\\|x[\da-f]{2}|u[\da-f]{4}|.)/gi,
+        (_, escape: string) =>
+          escape.length === 1
+            ? escape
+            : String.fromCharCode(Number.parseInt(escape.slice(1), 16))
+      );
+      const label = name + ' ' + pattern;
+      expect(tokens.has(token), label).toBe(false);
+      tokens.add(token);
+      expect(
+        ('😀' + token + '😀').replace(pattern, () => target),
+        label
+      ).toBe('😀' + target + '😀');
+      expect(applyMapping(token, mapping), label).toBe(target);
+    }
+  }
+});
