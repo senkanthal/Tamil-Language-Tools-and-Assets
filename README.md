@@ -1,184 +1,64 @@
 # Tamil Language Tools and Assets
 
-Regular expression mappings and helper functions for converting between legacy Tamil ASCII encodings and Unicode Tamil.
-
-This package is published as ESM and currently exposes four main runtime exports:
-
-- `applyMapping`: a generic utility for applying any mapping table
-- `regExpList`: all regex mapping tables
-- `availableRegExp`: the list of available mapping names
-- `regExpHelper`: helper functions grouped by font/direction
+A TypeScript library for converting between legacy Tamil font encodings and Unicode Tamil. It ships as ESM with TypeScript declarations and works in Bun and Node.js. The [Tamil Fonts Converter](https://github.com/senkanthal/Tamil-Fonts-Converter) uses its mapping tables.
 
 ## Install
 
-```bash
-npm install tamil-language-tools-and-assets
+```sh
+bun add tamil-language-tools-and-assets
 ```
 
-## Exports
+You can also install it with `npm install tamil-language-tools-and-assets`.
 
-### `applyMapping`
-
-`applyMapping` applies a mapping table to a string in sequence.
+## Convert text
 
 ```ts
-import { applyMapping, regExpList } from "tamil-language-tools-and-assets";
+import { regExpHelper } from 'tamil-language-tools-and-assets';
 
-const converted = applyMapping("fp fh f", regExpList.Bamini);
-console.log(converted);
+regExpHelper.BaminiToUnicode('fp fh f'); // 'கி கா க'
+regExpHelper.UnicodeToBamini('தமிழ்'); // 'jkpo;'
 ```
 
-### `regExpList`
-
-`regExpList` is an object whose keys are mapping names such as `Bamini`, `Anjal`, `UniBamini`, and `UniTscii`.
+Use `applyMapping` when you want to choose a table directly or supply your own mapping rules.
 
 ```ts
-import { regExpList } from "tamil-language-tools-and-assets";
+import { applyMapping, regExpList } from 'tamil-language-tools-and-assets';
 
-const bamini = regExpList.Bamini;
-const unicodeToBamini = regExpList.UniBamini;
+applyMapping('fp fh f', regExpList.Bamini); // 'கி கா க'
 ```
 
-Forward mappings use names like `Bamini` or `Anjal`. Reverse mappings use `Uni*` names when available.
+## Public API
 
-### `availableRegExp`
+| Export                        | Purpose                                                                    |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `regExpHelper`                | Ready-to-use functions such as `BaminiToUnicode` and `UnicodeToBamini`     |
+| `regExpList`                  | Mapping tables keyed by font name or a `Uni`-prefixed reverse mapping name |
+| `availableRegExp`             | Names of every bundled mapping table                                       |
+| `applyMapping(text, mapping)` | Applies the given string and regular-expression replacements in order      |
 
-`availableRegExp` contains all supported mapping names.
+The package also exports `RegExpMapping`, `RegExpListType`, and `RegExpHelperType`.
 
-```ts
-import { availableRegExp } from "tamil-language-tools-and-assets";
+### Supported mappings
 
-console.log(availableRegExp);
-```
+**Legacy to Unicode:** Anjal, Anjal1, Bamini, Boomi, Dinakaran, Dinamani, Indoweb, Keyman, Koeln, Libi, Murasoli, Mylai, `Nakkeeeran`, Oldvikatan, Roman, Senthamizh, TAB, TAM, Thanthy, TSCII, and Webulagam. The table keys for TAB, TAM, and TSCII are `Tab`, `Tam`, and `Tscii`.
 
-### `regExpHelper`
-
-`regExpHelper` exposes ready-to-use conversion helpers such as `BaminiToUnicode` and `UnicodeToBamini`.
-These helpers are generated from `regExpList`, so the mapping tables and helper behavior stay in sync.
-
-```ts
-import { regExpHelper } from "tamil-language-tools-and-assets";
-
-const converted = regExpHelper.BaminiToUnicode("fp fh f");
-console.log(converted);
-```
-
-## Usage
-
-### Use a mapping table directly
-
-```ts
-import { applyMapping, regExpList } from "tamil-language-tools-and-assets";
-
-console.log(applyMapping("fp fh f", regExpList.Bamini));
-```
-
-### Use a helper function
-
-```ts
-import { regExpHelper } from "tamil-language-tools-and-assets";
-
-console.log(regExpHelper.BaminiToUnicode("fp fh f"));
-console.log(regExpHelper.UnicodeToBamini("தமிழ்"));
-```
-
-## Available Mappings
-
-The package includes forward mappings for:
-
-- `Anjal`
-- `Anjal1`
-- `Bamini`
-- `Boomi`
-- `Dinakaran`
-- `Dinamani`
-- `Indoweb`
-- `Keyman`
-- `Koeln`
-- `Libi`
-- `Murasoli`
-- `Mylai`
-- `Nakkeeeran`
-- `Oldvikatan`
-- `Roman`
-- `Senthamizh`
-- `Tab`
-- `Tam`
-- `Thanthy`
-- `Tscii`
-- `Webulagam`
-
-Reverse mappings are currently available for:
-
-- `UniBamini`
-- `UniKeyman`
-- `UniTab`
-- `UniTscii`
-
-## Types
-
-The main exported types are:
-
-```ts
-export type RegExpMapping = [RegExp | string, string][];
-
-export type RegExpListType = {
-  [key: string]: [RegExp | string, string][];
-};
-
-export type RegExpHelperType = {
-  [helperName: string]: (text: string) => string;
-};
-```
+**Unicode to legacy:** `UniBamini`, `UniKeyman`, `UniTab`, and `UniTscii`. Consult `availableRegExp` when choosing a table programmatically.
 
 ## Development
 
-This repo uses a single TypeScript config and builds ESM output into `dist`.
+Use the Bun version in [`.bun-version`](.bun-version). Run installation and the CI-equivalent checks with:
 
-The published build includes JavaScript and declaration files, without source maps or declaration maps.
-
-```bash
-npm run build
+```sh
+bun install --frozen-lockfile
+bun --bun run --sequential lint typecheck typecheck:test format:check knip test build lint:package
 ```
 
-Run the API-level test suite with:
+CI also runs `bun run test:node` after building to verify the compiled package on Node.js.
 
-```bash
-bun test
-```
+The public entry point is `src/index.ts`. Conversion helpers are in `src/conversion`, and mapping data is in `src/mappings`. tsdown writes the ESM and declaration files to `dist`.
 
-Run the Bun-native TypeScript tests explicitly with:
-
-```bash
-npm run test:bun
-```
-
-Run the Node-based built-output tests with:
-
-```bash
-npm test
-```
-
-Or directly:
-
-```bash
-npm run test:node
-```
-
-Tests also run automatically in GitHub Actions on pushes to `main` and on pull requests.
-
-## Releases
-
-This repo uses Changesets for controlled version PRs.
-
-To add a release note entry for a change:
-
-```bash
-npm run changeset
-```
-
-When changesets land on `main`, GitHub Actions opens or updates a `Version Packages` PR with the version bump. Merging that PR updates version files in git, and publishing can still happen separately through the npm publish workflow.
+For mapping changes and release conventions, see [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
 ## License
 
-Licensed under the GNU Affero General Public License v3.0. See [LICENSE](./LICENSE).
+[GNU Affero General Public License v3.0](LICENSE).

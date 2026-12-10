@@ -1,2 +1,12 @@
 node_modules
 dist
+.cache/
+
+# Local agent files
+/.agents/
+/.claude/
+/.codex/
+/.cursor/skills/
+/.gemini/skills/
+/.github/skills/
+.eslintcache

@@ -1,10 +1,10 @@
-import regExpList from "./regExpData/object.js";
-import availableRegExp from "./regExpData/availableRegExp.js";
-import regExpHelper from "./regExpData/functions/index.js";
-import applyMapping from "./applyMapping.js";
-import type { RegExpListType } from "./regExpData/object.js";
-import type { RegExpHelperType } from "./regExpData/functions/index.js";
-import type { RegExpMapping } from "./applyMapping.js";
+import type { RegExpMapping } from '@/conversion/apply-mapping';
+import applyMapping from '@/conversion/apply-mapping';
+import type { RegExpHelperType } from '@/conversion/mapping-helpers';
+import regExpHelper from '@/conversion/mapping-helpers';
+import availableRegExp from '@/mappings/mapping-names';
+import type { RegExpListType } from '@/mappings/tables';
+import regExpList from '@/mappings/tables';
 
 export { applyMapping, availableRegExp, regExpHelper, regExpList };
 

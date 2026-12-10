@@ -1,0 +1,4 @@
+bun.lock
+dist
+src/mappings/tables.ts
+.cache

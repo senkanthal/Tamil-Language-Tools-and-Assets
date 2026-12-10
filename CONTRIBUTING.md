@@ -26,24 +26,21 @@ bun install
 Useful scripts:
 
 ```bash
-npm run build
-npm test
-npm run test:node
-npm run test:bun
-npm run typecheck
-npm run typecheck:test
-npm run format
+bun --bun run build
+bun run test
+bun --bun run typecheck
+bun --bun run typecheck:test
+bun --bun run format
 ```
 
 What these do:
 
-- `npm run build`: builds the package into `dist`
-- `npm test`: runs the Node-based built-output tests
-- `npm run test:node`: same as `npm test`
-- `npm run test:bun`: runs the Bun-native TypeScript tests against `src`
-- `npm run typecheck`: typechecks the main package
-- `npm run typecheck:test`: typechecks the Bun test project
-- `npm run format`: formats the repo with Prettier
+- `bun --bun run build`: builds the package into `dist`
+- `bun run test`: runs the Bun-native tests
+- `bun run test:node`: runs the compiled-package checks with Node.js after `bun --bun run build`
+- `bun --bun run typecheck`: typechecks the main package
+- `bun --bun run typecheck:test`: typechecks the Bun test project
+- `bun --bun run format`: formats the repo with Prettier
 
 ## Contribution Workflow
 
@@ -57,10 +54,9 @@ What these do:
 Recommended local verification before opening a PR:
 
 ```bash
-npm run typecheck
-npm run typecheck:test
-npm run test:bun
-npm test
+bun --bun run typecheck
+bun --bun run typecheck:test
+bun run test
 ```
 
 ## Mapping Changes
@@ -113,7 +109,7 @@ This repo uses Changesets for controlled version PRs.
 To add a changeset:
 
 ```bash
-npm run changeset
+bun --bun run changeset
 ```
 
 Choose the appropriate bump type:
