@@ -9,6 +9,8 @@ import {
   regExpList,
 } from '@/index';
 
+import stmzhFixtures from './stmzh-fixtures.json' with { type: 'json' };
+
 type HelperName = keyof typeof regExpHelper;
 type MappingName = keyof typeof regExpList;
 
@@ -20,6 +22,18 @@ type Fixture = {
 };
 
 const forwardFixtures: Fixture[] = [
+  {
+    helperName: 'StmzhToUnicode',
+    mappingName: 'Stmzh',
+    input: '\uF03E\uF074\uF0B5 \uF02F',
+    expected: 'தமிழ் /',
+  },
+  {
+    helperName: 'StmzhAnsiToUnicode',
+    mappingName: 'StmzhAnsi',
+    input: '>tµ Øïe Øïá',
+    expected: 'தமிழ் கௌ கௌ',
+  },
   {
     helperName: 'BaminiToUnicode',
     mappingName: 'Bamini',
@@ -35,8 +49,8 @@ const forwardFixtures: Fixture[] = [
   {
     helperName: 'TamToUnicode',
     mappingName: 'Tam',
-    input: 'è',
-    expected: 'க',
+    input: 'è ªë÷ ªë÷£',
+    expected: 'க ஞௌ ஞெளா',
   },
   {
     helperName: 'TsciiToUnicode',
@@ -47,6 +61,18 @@ const forwardFixtures: Fixture[] = [
 ];
 
 const reverseFixtures: Fixture[] = [
+  {
+    helperName: 'UnicodeToStmzh',
+    mappingName: 'UniStmzh',
+    input: 'தமிழ் /',
+    expected: '\uF03E\uF074\uF0B5 \uF02F',
+  },
+  {
+    helperName: 'UnicodeToStmzhAnsi',
+    mappingName: 'UniStmzhAnsi',
+    input: 'வணக்கம் கௌ',
+    expected: 'kðÂïD Øïá',
+  },
   {
     helperName: 'UnicodeToBamini',
     mappingName: 'UniBamini',
@@ -200,6 +226,42 @@ test('reverse mappings normalize Tamil text and preserve unrelated input', () =>
       'e\u0301 😀\r\n'
     );
   }
+});
+
+test('STMZH profiles round-trip the supported Tamil syllables and preserve mixed vowel signs', () => {
+  const consonants = [...'கஙசஞடணதநபமயரலவழளறனஜஷஸஹ', 'க்ஷ'];
+  const vowelSigns = ['', ...'ாிீுூெேைொோௌ்'];
+  const syllables = consonants.flatMap((base) =>
+    vowelSigns.map((sign) => base + sign)
+  );
+  const input = [...syllables, ...'அஆஇஈஉஊஎஏஐஒஓஔஃ', 'ஸ்ரீ', '௸'].join(' ');
+  const pua = regExpHelper.UnicodeToStmzh(input.normalize('NFD'));
+  const ansi = regExpHelper.UnicodeToStmzhAnsi(input.normalize('NFD'));
+
+  expect(regExpHelper.StmzhToUnicode(pua)).toBe(input);
+  expect(regExpHelper.StmzhAnsiToUnicode(ansi)).toBe(input);
+  expect(regExpHelper.UnicodeToStmzh('ஙி ஞூ')).toBe('\uF0F4ி \uF051ூ');
+  expect(regExpHelper.UnicodeToStmzhAnsi('ஙி ஞூ')).toBe('ôி Qூ');
+  expect(regExpHelper.StmzhAnsiToUnicode('ØïeV')).toBe('கெளா');
+  expect(regExpHelper.StmzhToUnicode('>tµ')).toBe('>tµ');
+  expect(regExpHelper.SenthamizhToUnicode('Rªr')).toBe('தமிழ்');
+});
+
+test('STMZH helpers match independent byte fixtures with decomposed Tamil input', () => {
+  for (const { unicode, privateUse, ansi, ansiDecoded } of stmzhFixtures) {
+    const decomposed = unicode.normalize('NFD');
+    expect(regExpHelper.UnicodeToStmzh(decomposed), unicode).toBe(privateUse);
+    expect(regExpHelper.UnicodeToStmzhAnsi(decomposed), unicode).toBe(ansi);
+    expect(regExpHelper.StmzhToUnicode(privateUse), unicode).toBe(unicode);
+    expect(regExpHelper.StmzhAnsiToUnicode(ansi), unicode).toBe(
+      ansiDecoded ?? unicode
+    );
+  }
+});
+
+test('Bamini preserves its verified Grantha and punctuation mappings', () => {
+  expect(regExpHelper.UnicodeToBamini('ஷு க்ஷு ,')).toBe('\\{ f;\\{ >');
+  expect(regExpHelper.BaminiToUnicode('\\{ f;\\{ >')).toBe('ஷு க்ஷு ,');
 });
 
 test('custom mappings retain ordered regex and string replacement semantics', () => {

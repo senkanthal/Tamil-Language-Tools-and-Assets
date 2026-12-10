@@ -1,3 +1,5 @@
+import stmzhMappings from '@/mappings/stmzh';
+
 export type RegExpListType = { [key: string]: [RegExp | string, string][] };
 
 const regExpList: RegExpListType = {
@@ -5918,7 +5920,7 @@ const regExpList: RegExpListType = {
     [/¬ê/g, "சை"],
     [/„/g, "ச்"],
     [/ê/g, "ச"],
-    [/ªë\÷/g, "ஞௌ"],
+    [/ªë÷/g, "ஞௌ"],
     [/«ë£/g, "ஞோ"],
     [/ªë£/g, "ஞொ"],
     [/ë£/g, "ஞா"],
@@ -8450,6 +8452,7 @@ const regExpList: RegExpListType = {
     [/௮/g, "—"],
     [/௯/g, "˜"],
   ],
+  ...stmzhMappings,
 };
 
 export default regExpList;
