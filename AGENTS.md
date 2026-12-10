@@ -1,12 +1,25 @@
-# Tamil Language Tools and Assets development
+# Tamil Language Tools and Assets
 
-## Work in this repository
+## Setup and layout
 
-- Use Bun and the version in `.bun-version`. Install with `bun install --frozen-lockfile`. Use the `@/` path alias for source imports.
-- Keep the public API in `src/index.ts`, conversion logic in `src/conversion`, and mapping data in `src/mappings`. Keep the compiled ESM and type declarations compatible with Bun and Node.js.
-- Treat mapping keys and rule order as part of the public behavior. Use the exported helpers and types. For changes to mapping behavior, document the source and add representative fixtures for affected directions.
-- Run the Bun source tests and the Node.js built-package tests for public API changes. Use Changesets for changes intended for release. The publish workflow runs on a GitHub release.
-- Add schema references to JSON configuration where the tool has a published schema.
+- Use the Bun version in [`.bun-version`](.bun-version) and install with
+  `bun install --frozen-lockfile`. Use `bun --bun run` for development scripts
+  and the `@/` path alias for source imports.
+- Keep public exports in `src/index.ts`, conversion logic in `src/conversion`,
+  and bundled mappings in `src/mappings`. Keep the built ESM and TypeScript
+  declarations compatible with Bun and Node.js.
+- Add schema references to JSON configuration when the tool publishes a schema.
+
+## Conversion changes
+
+- Preserve public table keys, helper names, and the behavior of existing rule
+  ordering unless the requested change requires otherwise.
+- Preserve literal matching for bundled tables and ordered JavaScript
+  replacements for custom mappings. See the [API reference](docs/API.md) and
+  [encoding guide](docs/ENCODINGS.md) for the rules in each direction.
+- Record the mapping source and add representative input and expected-output
+  fixtures for each affected direction. Run both the Bun source tests and the
+  Node.js built-package tests for public API changes.
 
 ## Checks
 
@@ -15,14 +28,21 @@ bun --bun run --sequential lint typecheck typecheck:test format:check knip test 
 bun run test:node
 ```
 
-The second command uses Node.js to test the compiled output. Bun runs the development checks above it.
+Run the Node.js suite after the build. Use a Changeset for changes intended for
+release. The [development guide](docs/DEVELOPMENT.md) covers CI and the GitHub
+release workflow that publishes to npm.
 
 ## Project skills
 
-The pinned skills are in `skills-lock.json`. Restore them locally for Codex and Claude Code with:
+Keep project skills only in the shared `.agents/skills/` directory. When a
+skill applies, read its `SKILL.md` before using it. Restore missing skill files
+from `skills-lock.json` with the unversioned Skills CLI, from the repository root.
 
 ```sh
-bunx --bun skills@1.10.1 install --frozen-lockfile --agent codex claude-code
+bunx --bun skills install --frozen-lockfile --agent universal
 ```
 
-Version the lockfile. Keep generated skill directories local.
+If `skills-lock.json` was deleted, recover the committed copy with
+`git restore --source=HEAD -- skills-lock.json` before restoring the skills.
+
+Track `skills-lock.json` and keep generated skill directories local.

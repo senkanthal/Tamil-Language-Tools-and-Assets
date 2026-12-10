@@ -7,8 +7,21 @@ import {
   regExpHelper,
   regExpList,
 } from '../dist/index.js';
+import stmzhFixtures from './stmzh-fixtures.json' with { type: 'json' };
 
 const forwardFixtures = [
+  {
+    helperName: 'StmzhToUnicode',
+    mappingName: 'Stmzh',
+    input: '\uF03E\uF074\uF0B5 \uF02F',
+    expected: 'தமிழ் /',
+  },
+  {
+    helperName: 'StmzhAnsiToUnicode',
+    mappingName: 'StmzhAnsi',
+    input: '>tµ Øïe Øïá',
+    expected: 'தமிழ் கௌ கௌ',
+  },
   {
     helperName: 'BaminiToUnicode',
     mappingName: 'Bamini',
@@ -24,8 +37,8 @@ const forwardFixtures = [
   {
     helperName: 'TamToUnicode',
     mappingName: 'Tam',
-    input: 'è',
-    expected: 'க',
+    input: 'è ªë÷ ªë÷£',
+    expected: 'க ஞௌ ஞெளா',
   },
   {
     helperName: 'TsciiToUnicode',
@@ -36,6 +49,18 @@ const forwardFixtures = [
 ];
 
 const reverseFixtures = [
+  {
+    helperName: 'UnicodeToStmzh',
+    mappingName: 'UniStmzh',
+    input: 'தமிழ் /',
+    expected: '\uF03E\uF074\uF0B5 \uF02F',
+  },
+  {
+    helperName: 'UnicodeToStmzhAnsi',
+    mappingName: 'UniStmzhAnsi',
+    input: 'வணக்கம் கௌ',
+    expected: 'kðÂïD Øïá',
+  },
   {
     helperName: 'UnicodeToBamini',
     mappingName: 'UniBamini',
@@ -135,6 +160,40 @@ test('reverse mapping fixtures stay in sync across tables and helpers', () => {
     assert.equal(
       regExpHelper[fixture.helperName](fixture.input),
       fixture.expected
+    );
+  }
+});
+
+test('built helpers handle literal overlaps, Tamil normalization and TSCII carriers', () => {
+  assert.equal(regExpHelper.AnjalToUnicode('û‘û'), 'க்ஷாக்ஷ');
+  assert.equal(regExpHelper.BaminiToUnicode('nws G+ A+ nts;'), 'றௌ பூ யூ வெள்');
+  assert.equal(regExpHelper.UnicodeToBamini('கௌ e\u0301'), 'nfs e\u0301');
+  assert.equal(regExpHelper.DinakaranToUnicode('n$'), 'ஜே');
+  assert.equal(regExpHelper.UnicodeToTab('ரீ'), 'ó¦');
+  assert.equal(regExpHelper.TabToUnicode('ó¦'), 'ரீ');
+  assert.equal(regExpHelper.TsciiToUnicode('\x86¡ †¡'), 'ஹா ஹா');
+});
+
+test('built applyMapping retains custom replacement behavior', () => {
+  assert.equal(
+    applyMapping('aa aa', [
+      [/(a+)/g, '[$1]'],
+      ['[aa]', 'first'],
+    ]),
+    'first [aa]'
+  );
+});
+
+test('built STMZH helpers preserve the verified codepoints in both directions', () => {
+  for (const { unicode, privateUse, ansi, ansiDecoded } of stmzhFixtures) {
+    const decomposed = unicode.normalize('NFD');
+    assert.equal(regExpHelper.UnicodeToStmzh(decomposed), privateUse, unicode);
+    assert.equal(regExpHelper.UnicodeToStmzhAnsi(decomposed), ansi, unicode);
+    assert.equal(regExpHelper.StmzhToUnicode(privateUse), unicode, unicode);
+    assert.equal(
+      regExpHelper.StmzhAnsiToUnicode(ansi),
+      ansiDecoded ?? unicode,
+      unicode
     );
   }
 });

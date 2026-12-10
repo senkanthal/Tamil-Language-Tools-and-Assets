@@ -1,0 +1,38 @@
+[
+  {
+    "unicode": "தமிழ்",
+    "privateUse": "\uF03E\uF074\uF0B5",
+    "ansi": ">tµ"
+  },
+  {
+    "unicode": "வணக்கம்",
+    "privateUse": "\uF06B\uF0F0\uF0C2\uF0EF\uF044",
+    "ansi": "kðÂïD"
+  },
+  {
+    "unicode": "கொ கோ கௌ ஔ",
+    "privateUse": "\uF0D8\uF0EF\uF056 \uF0BC\uF0EF\uF056 \uF0D8\uF0EF\uF0E1 \uF0C1",
+    "ansi": "ØïV ¼ïV Øïá Á"
+  },
+  {
+    "unicode": "ஸ்ரீ க்ஷௌ",
+    "privateUse": "\uF070 \uF0D8\uF0B3\uF065",
+    "ansi": "p Ø³e"
+  },
+  {
+    "unicode": "ஙி ஙீ ஙு ஙூ ஞி ஞீ ஞு ஞூ",
+    "privateUse": "\uF0F4ி \uF0F4ீ \uF0F4ு \uF0F4ூ \uF051ி \uF051ீ \uF051ு \uF051ூ",
+    "ansi": "ôி ôீ ôு ôூ Qி Qீ Qு Qூ"
+  },
+  {
+    "unicode": "2026/\u0027\u0022",
+    "privateUse": "\uF032\uF030\uF032\uF036\uF02F\uF022\uF027",
+    "ansi": "2026/\u0027\u0022"
+  },
+  {
+    "unicode": "😀e\u0301\r\nஶ",
+    "privateUse": "😀e\u0301\r\nஶ",
+    "ansi": "😀e\u0301\r\nஶ",
+    "ansiDecoded": "😀ள\u0301\r\nஶ"
+  }
+]
