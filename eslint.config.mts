@@ -5,16 +5,7 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores([
-    '.agents/**',
-    '.claude/**',
-    '.codex/**',
-    '.cursor/skills/**',
-    '.gemini/skills/**',
-    '.github/skills/**',
-    '.cache/**',
-    'dist/**',
-  ]),
+  globalIgnores(['.agents/**', '.cache/**', 'dist/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
